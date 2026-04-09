@@ -1,0 +1,445 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>A.S.T.A.M.A</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Share+Tech+Mono&display=swap');
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --arc:   #00d4ff;
+    --arc2:  #0088cc;
+    --warn:  #ff6b35;
+    --bg:    #020a10;
+    --panel: rgba(0, 212, 255, 0.05);
+    --border: rgba(0, 212, 255, 0.2);
+    --glow:  0 0 20px rgba(0, 212, 255, 0.4);
+  }
+
+  body {
+    background: var(--bg);
+    color: var(--arc);
+    font-family: 'Share Tech Mono', monospace;
+    min-height: 100vh;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+  }
+
+  /* Animated grid background */
+  body::before {
+    content: '';
+    position: fixed; inset: 0;
+    background-image:
+      linear-gradient(rgba(0,212,255,0.03) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(0,212,255,0.03) 1px, transparent 1px);
+    background-size: 40px 40px;
+    pointer-events: none;
+    animation: gridPulse 4s ease-in-out infinite;
+  }
+  @keyframes gridPulse {
+    0%,100% { opacity: 0.5; }
+    50% { opacity: 1; }
+  }
+
+  /* Scan line effect */
+  body::after {
+    content: '';
+    position: fixed; inset: 0;
+    background: linear-gradient(transparent 50%, rgba(0,0,0,0.03) 50%);
+    background-size: 100% 4px;
+    pointer-events: none;
+    opacity: 0.4;
+  }
+
+  /* ── Layout ── */
+  .hud {
+    width: 900px;
+    max-width: 98vw;
+    display: grid;
+    grid-template-columns: 1fr 2fr 1fr;
+    grid-template-rows: auto auto auto;
+    gap: 12px;
+    padding: 12px;
+  }
+
+  .panel {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 14px;
+    position: relative;
+    animation: fadeIn 0.6s ease both;
+  }
+  .panel::before {
+    content: '';
+    position: absolute;
+    top: -1px; left: 10px; right: 10px; height: 1px;
+    background: linear-gradient(90deg, transparent, var(--arc), transparent);
+  }
+  @keyframes fadeIn {
+    from { opacity:0; transform:translateY(8px); }
+    to   { opacity:1; transform:translateY(0); }
+  }
+
+  .label {
+    font-family: 'Orbitron', sans-serif;
+    font-size: 9px;
+    letter-spacing: 3px;
+    color: var(--arc2);
+    margin-bottom: 8px;
+    text-transform: uppercase;
+  }
+
+  /* ── Arc Reactor Center ── */
+  .center {
+    grid-column: 2;
+    grid-row: 1 / 3;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 16px;
+    min-height: 320px;
+  }
+
+  .arc-wrap {
+    position: relative;
+    width: 180px; height: 180px;
+    display: flex; align-items: center; justify-content: center;
+  }
+
+  .arc-ring {
+    position: absolute;
+    border-radius: 50%;
+    border: 2px solid transparent;
+  }
+  .arc-ring:nth-child(1) {
+    width: 180px; height: 180px;
+    border-top-color: var(--arc);
+    border-right-color: var(--arc);
+    animation: spin 3s linear infinite;
+    box-shadow: var(--glow);
+  }
+  .arc-ring:nth-child(2) {
+    width: 150px; height: 150px;
+    border-bottom-color: var(--arc2);
+    border-left-color: var(--arc2);
+    animation: spin 2s linear infinite reverse;
+  }
+  .arc-ring:nth-child(3) {
+    width: 118px; height: 118px;
+    border-top-color: rgba(0,212,255,0.5);
+    border-right-color: rgba(0,212,255,0.5);
+    animation: spin 4s linear infinite;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  .arc-core {
+    width: 80px; height: 80px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 40% 35%, #fff 0%, var(--arc) 30%, var(--arc2) 60%, #001a2e 100%);
+    box-shadow: 0 0 30px var(--arc), 0 0 60px rgba(0,212,255,0.3), 0 0 100px rgba(0,212,255,0.1);
+    animation: pulse 2s ease-in-out infinite;
+    cursor: pointer;
+    z-index: 2;
+  }
+  @keyframes pulse {
+    0%,100% { box-shadow: 0 0 30px var(--arc), 0 0 60px rgba(0,212,255,0.3); }
+    50%      { box-shadow: 0 0 50px var(--arc), 0 0 90px rgba(0,212,255,0.5), 0 0 130px rgba(0,212,255,0.2); }
+  }
+
+  .title-block { text-align: center; }
+  .title-block h1 {
+    font-family: 'Orbitron', sans-serif;
+    font-size: 28px;
+    font-weight: 900;
+    letter-spacing: 8px;
+    color: var(--arc);
+    text-shadow: var(--glow);
+  }
+  .title-block p {
+    font-size: 10px;
+    letter-spacing: 4px;
+    color: var(--arc2);
+    margin-top: 4px;
+  }
+
+  /* ── Status display ── */
+  .status-text {
+    font-size: 12px;
+    letter-spacing: 1px;
+    color: var(--arc);
+    text-align: center;
+    min-height: 40px;
+    display: flex; align-items: center; justify-content: center;
+    padding: 0 8px;
+  }
+  .status-text .blink {
+    display: inline-block;
+    width: 8px; height: 14px;
+    background: var(--arc);
+    margin-left: 2px;
+    animation: blink 0.8s step-end infinite;
+    vertical-align: middle;
+  }
+  @keyframes blink { 0%,100%{opacity:1} 50%{opacity:0} }
+
+  /* ── Mic button ── */
+  .mic-btn {
+    background: transparent;
+    border: 1px solid var(--arc);
+    color: var(--arc);
+    font-family: 'Orbitron', sans-serif;
+    font-size: 10px;
+    letter-spacing: 3px;
+    padding: 10px 28px;
+    cursor: pointer;
+    text-transform: uppercase;
+    transition: all 0.2s;
+    position: relative;
+    overflow: hidden;
+  }
+  .mic-btn::before {
+    content: '';
+    position: absolute; inset: 0;
+    background: var(--arc);
+    transform: translateX(-100%);
+    transition: transform 0.3s;
+    z-index: -1;
+  }
+  .mic-btn:hover { color: var(--bg); box-shadow: var(--glow); }
+  .mic-btn:hover::before { transform: translateX(0); }
+  .mic-btn.active { background: rgba(0,212,255,0.15); border-color: #fff; color: #fff; }
+
+  /* ── Side panels ── */
+  .stat-row {
+    display: flex;
+    justify-content: space-between;
+    font-size: 11px;
+    padding: 4px 0;
+    border-bottom: 1px solid rgba(0,212,255,0.08);
+  }
+  .stat-val { color: #fff; }
+
+  .bar-wrap { margin: 6px 0; }
+  .bar-label { font-size: 10px; margin-bottom: 4px; display: flex; justify-content: space-between; }
+  .bar-track {
+    height: 4px; background: rgba(0,212,255,0.1); border-radius: 2px; overflow: hidden;
+  }
+  .bar-fill {
+    height: 100%; border-radius: 2px;
+    background: linear-gradient(90deg, var(--arc2), var(--arc));
+    box-shadow: 0 0 6px var(--arc);
+    transition: width 1s ease;
+  }
+
+  /* ── Log panel ── */
+  .log { grid-column: 1 / -1; }
+  .log-list {
+    font-size: 10px;
+    letter-spacing: 1px;
+    line-height: 2;
+    max-height: 80px;
+    overflow: hidden;
+    color: rgba(0,212,255,0.7);
+  }
+  .log-list div { animation: slideIn 0.3s ease both; }
+  .log-list div.new { color: var(--arc); }
+  @keyframes slideIn {
+    from { opacity:0; transform:translateX(-8px); }
+    to   { opacity:1; transform:translateX(0); }
+  }
+
+  /* ── Delay stagger ── */
+  .panel:nth-child(1) { animation-delay: 0.1s; }
+  .panel:nth-child(2) { animation-delay: 0.2s; }
+  .panel:nth-child(3) { animation-delay: 0.3s; }
+  .panel:nth-child(4) { animation-delay: 0.4s; }
+  .panel:nth-child(5) { animation-delay: 0.5s; }
+
+  .dot {
+    display: inline-block;
+    width: 6px; height: 6px;
+    border-radius: 50%;
+    background: #0f0;
+    box-shadow: 0 0 6px #0f0;
+    margin-right: 6px;
+    animation: pulse 1.5s ease-in-out infinite;
+  }
+  .dot.warn { background: var(--warn); box-shadow: 0 0 6px var(--warn); }
+</style>
+</head>
+<body>
+
+<div class="hud">
+
+  <!-- Left: System Stats -->
+  <div class="panel" style="animation-delay:0.1s">
+    <div class="label">◈ System Status</div>
+    <div class="stat-row"><span>CORE TEMP</span><span class="stat-val" id="temp">38.2°C</span></div>
+    <div class="stat-row"><span>UPTIME</span><span class="stat-val" id="uptime">00:00:00</span></div>
+    <div class="stat-row"><span>SESSIONS</span><span class="stat-val">—</span></div>
+    <div class="stat-row"><span>MEMORY</span><span class="stat-val">ACTIVE</span></div>
+    <br>
+    <div class="bar-wrap">
+      <div class="bar-label"><span>CPU</span><span id="cpu-val">72%</span></div>
+      <div class="bar-track"><div class="bar-fill" id="cpu-bar" style="width:72%"></div></div>
+    </div>
+    <div class="bar-wrap">
+      <div class="bar-label"><span>WHISPER</span><span>READY</span></div>
+      <div class="bar-track"><div class="bar-fill" style="width:100%"></div></div>
+    </div>
+    <div class="bar-wrap">
+      <div class="bar-label"><span>CLAUDE API</span><span>LINKED</span></div>
+      <div class="bar-track"><div class="bar-fill" style="width:100%"></div></div>
+    </div>
+  </div>
+
+  <!-- Center: Arc Reactor + Controls -->
+  <div class="panel center" style="animation-delay:0.05s">
+    <div class="title-block">
+      <h1>J.A.R.V.I.S</h1>
+      <p>Just A Rather Very Intelligent System</p>
+    </div>
+
+    <div class="arc-wrap">
+      <div class="arc-ring"></div>
+      <div class="arc-ring"></div>
+      <div class="arc-ring"></div>
+      <div class="arc-core" id="arcCore" onclick="toggleListen()"></div>
+    </div>
+
+    <div class="status-text" id="statusText">
+      <span id="statusMsg">Systems online. Awaiting command.</span>
+      <span class="blink"></span>
+    </div>
+
+    <button class="mic-btn" id="micBtn" onclick="toggleListen()">
+      ▶ ACTIVATE
+    </button>
+  </div>
+
+  <!-- Right: Module Info -->
+  <div class="panel" style="animation-delay:0.15s">
+    <div class="label">◈ Modules</div>
+    <div class="stat-row"><span><span class="dot"></span>Voice Input</span><span class="stat-val">ON</span></div>
+    <div class="stat-row"><span><span class="dot"></span>Whisper STT</span><span class="stat-val">BASE</span></div>
+    <div class="stat-row"><span><span class="dot"></span>Claude Brain</span><span class="stat-val">OPUS</span></div>
+    <div class="stat-row"><span><span class="dot"></span>TTS Output</span><span class="stat-val">ON</span></div>
+    <div class="stat-row"><span><span class="dot warn"></span>Web Search</span><span class="stat-val">OFF</span></div>
+    <div class="stat-row"><span><span class="dot warn"></span>Smart Home</span><span class="stat-val">OFF</span></div>
+    <div class="stat-row"><span><span class="dot warn"></span>Vision</span><span class="stat-val">OFF</span></div>
+    <br>
+    <div class="bar-wrap">
+      <div class="bar-label"><span>CAPABILITIES</span><span>40%</span></div>
+      <div class="bar-track"><div class="bar-fill" style="width:40%"></div></div>
+    </div>
+  </div>
+
+  <!-- Bottom: Log -->
+  <div class="panel log" style="animation-delay:0.2s">
+    <div class="label">◈ Activity Log</div>
+    <div class="log-list" id="log">
+      <div>[ BOOT ] J.A.R.V.I.S systems initialized successfully</div>
+      <div>[ INFO ] Whisper STT model loaded — base variant</div>
+      <div>[ INFO ] Claude API link established</div>
+      <div>[ INFO ] Memory module active — persistent storage enabled</div>
+      <div class="new">[ READY ] Awaiting activation command...</div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+  // ── Uptime Counter ─────────────────────────────────────────────────────────
+  let seconds = 0;
+  setInterval(() => {
+    seconds++;
+    const h = String(Math.floor(seconds / 3600)).padStart(2,'0');
+    const m = String(Math.floor((seconds % 3600) / 60)).padStart(2,'0');
+    const s = String(seconds % 60).padStart(2,'0');
+    document.getElementById('uptime').textContent = `${h}:${m}:${s}`;
+  }, 1000);
+
+  // ── CPU bar animation ──────────────────────────────────────────────────────
+  setInterval(() => {
+    const v = 60 + Math.random() * 30;
+    document.getElementById('cpu-bar').style.width = v + '%';
+    document.getElementById('cpu-val').textContent = v.toFixed(0) + '%';
+  }, 2000);
+
+  // ── Temp fluctuation ───────────────────────────────────────────────────────
+  setInterval(() => {
+    const t = (37 + Math.random() * 3).toFixed(1);
+    document.getElementById('temp').textContent = t + '°C';
+  }, 3000);
+
+  // ── Toggle listen state ────────────────────────────────────────────────────
+  let listening = false;
+  const messages = [
+    "Processing audio input...",
+    "Analyzing request...",
+    "Consulting knowledge base...",
+    "Formulating response...",
+    "Executing command...",
+  ];
+
+  function addLog(msg, isNew = true) {
+    const log = document.getElementById('log');
+    // Remove 'new' class from previous
+    log.querySelectorAll('.new').forEach(el => el.classList.remove('new'));
+    const div = document.createElement('div');
+    div.textContent = msg;
+    if (isNew) div.classList.add('new');
+    log.appendChild(div);
+    // Keep only last 6 lines
+    while (log.children.length > 6) log.removeChild(log.firstChild);
+  }
+
+  function toggleListen() {
+    listening = !listening;
+    const btn  = document.getElementById('micBtn');
+    const core = document.getElementById('arcCore');
+    const msg  = document.getElementById('statusMsg');
+
+    if (listening) {
+      btn.textContent = '■ DEACTIVATE';
+      btn.classList.add('active');
+      core.style.background = 'radial-gradient(circle at 40% 35%, #fff 0%, #ff6b35 30%, #cc3300 60%, #1a0500 100%)';
+      msg.textContent = 'Listening... speak now.';
+      addLog('[ MIC  ] Voice input activated — listening for command');
+
+      // Simulate processing after 3s
+      setTimeout(() => {
+        if (!listening) return;
+        const pick = messages[Math.floor(Math.random() * messages.length)];
+        msg.textContent = pick;
+        addLog(`[ PROC ] ${pick}`);
+        setTimeout(() => {
+          if (!listening) return;
+          msg.textContent = 'Response delivered. Systems online.';
+          addLog('[ RESP ] Response transmitted to audio output');
+          listening = false;
+          btn.textContent = '▶ ACTIVATE';
+          btn.classList.remove('active');
+          core.style.background = '';
+        }, 2000);
+      }, 3000);
+
+    } else {
+      btn.textContent = '▶ ACTIVATE';
+      btn.classList.remove('active');
+      core.style.background = '';
+      msg.textContent = 'Systems online. Awaiting command.';
+      addLog('[ MIC  ] Voice input deactivated');
+    }
+  }
+</script>
+</body>
+</html>
